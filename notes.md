@@ -52,5 +52,18 @@
 - CTE (WITH ...): a named temporary result I can use like a table, which breaks a big query into readable steps
 - Window function (ROW_NUMBER OVER PARTITION BY): ranks rows within each group without collapsing them like GROUP BY does
 
-### Interview line
-"Analyzing federal contract data, I found the top 10 recipients captured 47% of contract value, and I spotted government-to-government transfers that would distort contractor analysis if not filtered out."
+## Day 3
+- Pulled ~3,000 contracts in 3 size bands (small <1M, medium 1M-100M, large 100M+)
+- Built `agencies` table from USAspending toptier agencies API
+- Wrote a reusable Python function `fetch_contracts()`
+- Agencies that didn't match in the LEFT JOIN (Query 3):
+- Median award: small __, medium __, large __
+- Average award: small __, medium __, large __
+- Government-to-government transfers found (Query 5):
+
+### What I learned
+- INNER JOIN: keeps only rows that match in both tables
+- LEFT JOIN: keeps all rows from the left table, even with no match
+- LEFT JOIN + IS NULL: finds rows that have no match in the other table
+- Can't use WHERE on a window function result in the same SELECT, so wrap it in a CTE
+- Median is better than average for skewed money data, because a few huge contracts pull the average up
