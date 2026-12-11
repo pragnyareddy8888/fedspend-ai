@@ -53,17 +53,25 @@
 - Window function (ROW_NUMBER OVER PARTITION BY): ranks rows within each group without collapsing them like GROUP BY does
 
 ## Day 3
-- Pulled ~3,000 contracts in 3 size bands (small <1M, medium 1M-100M, large 100M+)
-- Built `agencies` table from USAspending toptier agencies API
-- Wrote a reusable Python function `fetch_contracts()`
-- Agencies that didn't match in the LEFT JOIN (Query 3):
-- Median award: small __, medium __, large __
-- Average award: small __, medium __, large __
-- Government-to-government transfers found (Query 5):
+- Pulled contracts in 3 size bands (small <1M, medium 1M-100M, large 100M+), all with activity in Nov 2026
+- Built `agencies` table from the USAspending toptier agencies API
+- Loaded both into Postgres: `contracts_all` and `agencies`
+- Wrote a reusable Python function `fetch_contracts()` so I don't repeat code
+
+### What I found
+- Bands: large 478 (all of them), medium 1,000, small 1,000
+- Sampling issue: sorting by amount desc + 10-page cap gave only the TOP of each band (small starts at ~745K, medium at ~20M). Not a fair sample yet.
+- Agencies that didn't match in the LEFT JOIN: National Gallery of Art (1), Smithsonian Institution (8). Not in the toptier agencies list, so they drop out of INNER JOINs.
+- Gov-to-gov transfers: 1 (DoD paid Department of Energy about 10.56B)
+- Median award: small 852,195 | medium 37,217,125 | large 244,004,051
+- Average award: small 863,890 | medium 44,217,119 | large 1,425,587,369
+- In the large band, the average is about 6x the median because a few huge contracts skew it
 
 ### What I learned
 - INNER JOIN: keeps only rows that match in both tables
 - LEFT JOIN: keeps all rows from the left table, even with no match
 - LEFT JOIN + IS NULL: finds rows that have no match in the other table
-- Can't use WHERE on a window function result in the same SELECT, so wrap it in a CTE
-- Median is better than average for skewed money data, because a few huge contracts pull the average up
+- Can't use WHERE on a window function result in the same SELECT, so wrap it in a CTE first
+- PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY x) gives the median in Postgres
+- Median is better than average for skewed money data
+- Always check how a sample was pulled; sorting + a page limit can bias the data
